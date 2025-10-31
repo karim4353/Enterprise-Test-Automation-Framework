@@ -1,0 +1,19 @@
+
+pipeline {
+  agent any
+  stages {
+    stage('Checkout') { steps { checkout scm } }
+    stage('Install') { steps { sh 'npm ci' } }
+    stage('Test') {
+      steps {
+        sh 'npx wdio run wdio.conf.js'
+      }
+      post {
+        always {
+          junit allowEmptyResults: true, testResults: 'webdriverio-framework/reports/junit/*.xml'
+        }
+      }
+    }
+  }
+  post { always { echo 'WDIO pipeline finished.' } }
+}

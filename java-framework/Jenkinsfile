@@ -1,0 +1,40 @@
+
+pipeline {
+  agent any
+  environment {
+    MVN = 'mvn'
+  }
+  stages {
+    stage('Checkout') {
+      steps {
+        checkout scm
+      }
+    }
+    stage('Build') {
+      steps {
+        sh "${MVN} -B -DskipTests=true package"
+      }
+    }
+    stage('Test') {
+      steps {
+        sh "${MVN} -B test"
+      }
+      post {
+        always {
+          junit '**/target/surefire-reports/*.xml'
+          archiveArtifacts artifacts: 'target/cucumber-report.html', allowEmptyArchive: true
+        }
+      }
+    }
+    stage('Publish') {
+      steps {
+        echo 'Publish results to ALM Octane (integration placeholder)'
+      }
+    }
+  }
+  post {
+    always {
+      echo 'Pipeline finished.'
+    }
+  }
+}
